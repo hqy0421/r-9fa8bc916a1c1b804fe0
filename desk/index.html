@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScriptOrderBench · 展板开场排演</title>
+  <link rel="stylesheet" href="/desk/style.css">
+  <link rel="stylesheet" href="/desk/timeline.css">
+  <script type="module" src="/desk/main.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <a href="/" class="identity">ScriptOrderBench</a>
+    <span class="header-copy">展板开场排演</span>
+  </header>
+  <main>
+    <section class="launch" aria-labelledby="launch-title">
+      <div>
+        <h1 id="launch-title">展板排演控制台</h1>
+        <p id="plan-description" class="hint">正在读取本馆场次。</p>
+      </div>
+      <form id="launch-form">
+        <label for="scene">排演场次</label>
+        <div class="launch-controls">
+          <select id="scene" name="scene" required></select>
+          <button id="launch" type="submit">开始排演</button>
+        </div>
+      </form>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section class="work" aria-labelledby="preview-title">
+      <div class="preview">
+        <div class="section-bar">
+          <div><h2 id="preview-title">现场排演</h2><p id="run-state" class="hint">尚未打开</p></div>
+          <button id="stop" type="button" class="secondary" disabled>收起本场</button>
+        </div>
+        <div id="frame-desk"><p id="empty-preview">开始排演后，在展板内操作。</p></div>
+      </div>
+      <aside class="properties">
+        <h2>开场记录</h2>
+        <section class="metrics" aria-label="开场计量" id="metrics"></section>
+        <section class="run-history">
+          <label for="visit-history">回看排演</label>
+          <select id="visit-history" disabled></select>
+          <p id="run-history-status" class="hint"></p>
+        </section>
+        <section class="actions">
+          <button id="inspect" type="button" class="secondary" disabled>读取本机台账</button>
+          <button id="save" type="button" disabled>存正式校样</button>
+        </section>
+        <div id="proof-spot" aria-live="polite"></div>
+      </aside>
+    </section>
+    <section class="trace" aria-labelledby="trace-title">
+      <div class="section-bar trace-head"><h2 id="trace-title">现场记录</h2>
+        <div id="trace-tabs" class="trace-tabs" role="group" aria-label="按记录类型查看">
+          <button type="button" data-tab="scripts" aria-pressed="true">脚本标签</button>
+          <button type="button" data-tab="events" aria-pressed="false">发生顺序</button>
+          <button type="button" data-tab="resources" aria-pressed="false">浏览器资源</button>
+          <button type="button" data-tab="coverage" aria-pressed="false">声明与观测</button>
+          <button type="button" data-tab="register" aria-pressed="false">本机请求</button>
+        </div>
+      </div>
+      <div id="trace-filters"></div>
+      <div id="trace-body" class="table-scroll"></div>
+      <details class="timeline" id="timeline"><summary>展开浏览器时间轴</summary><div id="timeline-body"></div></details>
+    </section>
+    <section class="handoff" aria-labelledby="handoff-title">
+      <div>
+        <h2 id="handoff-title">校样交接</h2>
+        <p class="hint">比较本机已经存档的校样记录。</p>
+      </div>
+      <form id="handoff-form">
+        <label>第一份<select id="first-proof" required></select></label>
+        <label>第二份<select id="next-proof" required></select></label>
+        <button id="compare" type="submit" class="secondary" disabled>复核差异</button>
+      </form>
+      <div id="handoff-result" aria-live="polite"></div>
+    </section>
+    <noscript>需要本机浏览器启用 JavaScript 才能运行排演。</noscript>
+  </main>
+</body>
+</html>

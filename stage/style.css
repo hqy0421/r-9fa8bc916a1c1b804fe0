@@ -1,0 +1,121 @@
+:root {
+  color: #e5e4db;
+  background: #212820;
+  font-family: Cambria, "Microsoft YaHei", Georgia, serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: 1.15rem 1.65rem;
+}
+.stage-title {
+  align-items: center;
+  border-bottom: 1px solid #556454;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: .6rem;
+}
+.eyebrow {
+  color: #acc0a8;
+  font-family: system-ui, sans-serif;
+  font-size: .72rem;
+  letter-spacing: .13em;
+  margin: 0 0 .22rem;
+}
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2.15rem);
+  font-weight: 600;
+  margin: 0;
+}
+.stamp {
+  border: 1px solid #879481;
+  color: #c8d9c1;
+  font-family: Consolas, monospace;
+  font-size: .78rem;
+  padding: .45rem;
+}
+.stage-intro {
+  color: #bcceba;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.tabs, .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+button {
+  background: #283728;
+  border: 1px solid #526850;
+  color: #e5e4db;
+  cursor: pointer;
+  font: inherit;
+  padding: .4rem .7rem;
+  text-align: left;
+}
+button:hover, button:focus-visible {
+  outline: 1px solid #d0b46f;
+}
+.tab[aria-pressed="true"] {
+  background: #46553d;
+  border-color: #a7ac7b;
+}
+.tab small {
+  color: #c5cea9;
+  display: block;
+  font-size: .65rem;
+  margin-top: .15rem;
+}
+.panel {
+  background: #e7ddbf;
+  border-left: 4px solid #ab7b49;
+  color: #262821;
+  margin: .75rem 0;
+  min-height: 8rem;
+  padding: .75rem 1rem;
+}
+.panel h2, .panel p, figure {
+  margin: 0;
+}
+.panel h2 {
+  font-size: 1.22rem;
+}
+#excerpt {
+  font-size: .87rem;
+  line-height: 1.55;
+  margin: .35rem 0;
+}
+.object-code, .figcaption, #stage-status {
+  font-size: .75rem;
+}
+.object-code {
+  color: #6e472b;
+}
+.figcaption {
+  color: #4a4d35;
+}
+#stage-status, footer {
+  color: #b8c8b4;
+  margin: .6rem 0 0;
+}
+.result {
+  background: #303b2f;
+  border: 1px solid #495744;
+  margin-top: .6rem;
+  padding: .55rem;
+}
+.result h3, .result p {
+  font-size: .83rem;
+  margin: .2rem 0;
+}
+footer {
+  border-top: 1px solid #556454;
+  display: flex;
+  font-size: .7rem;
+  justify-content: space-between;
+  padding-top: .5rem;
+}
