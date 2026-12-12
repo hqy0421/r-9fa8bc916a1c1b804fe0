@@ -26,8 +26,8 @@ export function startRun(scenario) {
   return post('/api/runs', { scenario });
 }
 
-export function saveProof(snapshot) {
-  return post('/api/proofs', { snapshot });
+export function saveProof(runId, snapshot) {
+  return post('/api/proofs', { runId, snapshot });
 }
 
 export function stopRun(id) {

@@ -4,6 +4,7 @@ import { call, readRegister, saveProof, startRun, stopRun } from './client.mjs';
 import { TimelineDesk } from './timeline.mjs';
 import { ProofDesk } from './proofs.mjs';
 import { TraceDesk, renderMetrics } from './records.mjs';
+import { BenchDesk } from './bench.mjs';
 
 const node = id => document.getElementById(id);
 const shelf = new RunShelf();
@@ -19,9 +20,22 @@ const proofs = new ProofDesk({
   compare: node('compare'),
   result: node('handoff-result')
 }, report);
+
 let plans = [];
 let saving = false;
 let historyKey = '';
+let targetKey = '';
+
+const bench = new BenchDesk(node('frame-desk'), node('swap-sides'), {
+  onFocus: id => focusRun(id),
+  onSave: id => void archiveProof(id),
+  onStop: id => void stopStage(id),
+  onSwap: () => {
+    shelf.swapSides();
+    updateDesk();
+    report('已交换左右位置：两场的选板、装载与校样归属仍各属其场。');
+  }
+});
 
 function scenarioDetails() {
   const plan = plans.find(item => item.id === node('scene').value);
@@ -49,22 +63,50 @@ function updateHistory() {
     '记录架中有 ' + recent.length + ' 个可回看的场次' : '';
 }
 
+function syncTarget() {
+  const select = node('proof-target');
+  const visits = shelf.list();
+  const key = visits.map(item => [item.id, shelf.statusOf(item)].join(':')).join('|');
+  if (key !== targetKey) {
+    targetKey = key;
+    const previous = select.value || shelf.active || '';
+    select.replaceChildren(new Option('选择要交卷的排演', ''));
+    for (const item of visits) {
+      select.add(new Option(
+        item.plan.label + ' · ' + item.plan.revision + ' · ' + shelf.statusOf(item),
+        item.id
+      ));
+    }
+    select.value = visits.some(item => item.id === previous) ? previous : (shelf.active ?? '');
+  }
+  select.disabled = !visits.length;
+  if (shelf.active && shelf.read(shelf.active)) {
+    select.value = shelf.active;
+  }
+}
+
 function updateDesk() {
   const current = shelf.current();
-  for (const item of shelf.list()) {
-    item.frame.hidden = item !== current;
-  }
+  bench.sync(shelf, shelf.active, saving);
+
   const state = current ? current.plan.label + ' · ' + shelf.statusOf(current) : '尚未打开';
   node('run-state').textContent = state;
   node('run-state').dataset.run = current?.id ?? '';
+  node('trace-focus').textContent = current ?
+    '记录焦点：' + current.plan.label + '（' + current.plan.revision + '）——下方记录表与时间轴只显示此场。' :
+    '';
   node('inspect').disabled = !current;
   node('stop').disabled = !current || current.stopped;
-  node('save').disabled = saving || !shelf.closestProofSource()?.snapshot;
-  node('empty-preview').hidden = Boolean(current);
+
+  const targetId = node('proof-target').value || shelf.active;
+  const targetItem = shelf.read(targetId);
+  node('save').disabled = saving || !targetItem?.snapshot;
+
   renderMetrics(node('metrics'), current?.snapshot);
   trace.update(current);
   timeline.update(current);
   updateHistory();
+  syncTarget();
 }
 
 function openFrame(descriptor) {
@@ -72,8 +114,8 @@ function openFrame(descriptor) {
   frame.title = descriptor.plan.label + '现场排演';
   frame.src = descriptor.stage;
   frame.dataset.run = descriptor.id;
-  shelf.start(descriptor, frame);
-  node('frame-desk').append(frame);
+  const item = shelf.start(descriptor, frame);
+  bench.attach(item);
   updateDesk();
 }
 
@@ -85,12 +127,19 @@ async function chooseScene(event) {
   try {
     const descriptor = await startRun(input.value);
     openFrame(descriptor);
-    report('已打开 ' + descriptor.plan.label);
+    report('已打开 ' + descriptor.plan.label + '，可与另一场并排核对。');
   } catch (error) {
     report(error.message);
   } finally {
     submit.disabled = false;
   }
+}
+
+function focusRun(id) {
+  if (!shelf.select(id)) {
+    return;
+  }
+  updateDesk();
 }
 
 async function inspectCurrent() {
@@ -108,34 +157,70 @@ async function inspectCurrent() {
   }
 }
 
-async function hideStage() {
-  const current = shelf.current();
-  if (!current) {
+async function stopStage(id) {
+  const item = shelf.read(id);
+  if (!item) {
     return;
+  }
+  if (shelf.active !== id) {
+    shelf.select(id);
   }
   node('stop').disabled = true;
   try {
-    current.register = await stopRun(current.id);
-    current.stopped = true;
-    report('已收起 ' + current.plan.label);
+    item.register = await stopRun(item.id);
+    item.stopped = true;
+    report('已收起 ' + item.plan.label);
   } catch (error) {
     report(error.message);
   }
   updateDesk();
 }
 
-async function archiveProof() {
-  const source = shelf.closestProofSource();
-  if (saving || !source?.snapshot) {
+// 向指定展板索取一次最新快照，保证交卷载荷就是点击瞬间该场的状态。
+function refreshSnapshot(item) {
+  return new Promise(resolve => {
+    let finished = false;
+    const timer = setTimeout(finish, 700);
+    function finish() {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      clearTimeout(timer);
+      window.removeEventListener('message', onMessage);
+      resolve();
+    }
+    function onMessage(event) {
+      if (event.data?.kind === 'script-order:stage' &&
+        event.data.id === item.id && event.data.reason === 'requested') {
+        finish();
+      }
+    }
+    window.addEventListener('message', onMessage);
+    try {
+      item.frame.contentWindow.postMessage(
+        { kind: 'script-order:take', id: item.id }, location.origin);
+    } catch {
+      finish();
+    }
+  });
+}
+
+async function archiveProof(explicitId) {
+  const targetId = explicitId || node('proof-target').value || shelf.active;
+  const source = shelf.proofSource(targetId);
+  if (saving || !source) {
     return;
   }
   saving = true;
+  shelf.select(source.id);
   updateDesk();
   try {
-    const proof = await saveProof(source.snapshot);
+    await refreshSnapshot(source);
+    const proof = await saveProof(source.id, source.snapshot);
     source.archived.push(proof.id);
     proofs.show(proof);
-    report('已存校样 ' + proof.id);
+    report('已存 ' + source.plan.label + '（' + source.plan.revision + '）正式校样 ' + proof.id);
   } catch (error) {
     report(error.message);
   } finally {
@@ -154,13 +239,11 @@ window.addEventListener('message', event => {
 
 node('launch-form').addEventListener('submit', chooseScene);
 node('scene').addEventListener('change', scenarioDetails);
-node('visit-history').addEventListener('change', event => {
-  shelf.select(event.target.value);
-  updateDesk();
-});
+node('visit-history').addEventListener('change', event => focusRun(event.target.value));
+node('proof-target').addEventListener('change', event => focusRun(event.target.value));
 node('inspect').addEventListener('click', inspectCurrent);
-node('stop').addEventListener('click', hideStage);
-node('save').addEventListener('click', archiveProof);
+node('stop').addEventListener('click', () => void stopStage(shelf.active));
+node('save').addEventListener('click', () => void archiveProof());
 
 async function init() {
   updateDesk();

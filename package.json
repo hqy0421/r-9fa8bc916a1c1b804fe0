@@ -8,7 +8,7 @@
     "build": "node tools/build.mjs",
     "start": "node transport/main.mjs",
     "preview": "node dist/transport/main.mjs",
-    "test": "node --test tests/domain.test.mjs tests/http.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs"
+    "test": "node --test tests/domain.test.mjs tests/http.test.mjs tests/bench.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs tests/parallel.test.mjs"
   }
 }

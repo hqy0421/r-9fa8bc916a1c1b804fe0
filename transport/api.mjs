@@ -30,8 +30,9 @@ function usableSnapshot(snapshot) {
 
 async function acceptProof(request, response, registry) {
   const body = await readJson(request);
-  const session = registry.find(body?.snapshot?.id);
-  if (!session || !usableSnapshot(body.snapshot)) {
+  const runId = body?.runId ?? body?.snapshot?.id;
+  const session = registry.find(runId);
+  if (!session || !usableSnapshot(body.snapshot) || body.snapshot.id !== session.id) {
     problem(response, 400, '请选取已经打开的排演');
     return;
   }

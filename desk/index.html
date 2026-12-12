@@ -32,12 +32,22 @@
       <div class="preview">
         <div class="section-bar">
           <div><h2 id="preview-title">现场排演</h2><p id="run-state" class="hint">尚未打开</p></div>
-          <button id="stop" type="button" class="secondary" disabled>收起本场</button>
+          <div class="bar-actions">
+            <button id="swap-sides" type="button" class="secondary" disabled>交换左右</button>
+            <button id="stop" type="button" class="secondary" disabled>收起焦点场</button>
+          </div>
         </div>
-        <div id="frame-desk"><p id="empty-preview">开始排演后，在展板内操作。</p></div>
+        <div id="frame-desk" class="bench-grid">
+          <p id="empty-preview">开始排演后，两场排演会并排显示；每边的选板与装载只更新自己的展板。</p>
+        </div>
       </div>
       <aside class="properties">
         <h2>开场记录</h2>
+        <section class="proof-target">
+          <label for="proof-target">交卷指定场次</label>
+          <select id="proof-target" disabled></select>
+          <p class="hint">“存正式校样”只取此处指定场次在点击瞬间的版次、访客动作与本机请求；左右展板也各有独立的存校样按钮，不必等另一场结束。</p>
+        </section>
         <section class="metrics" aria-label="开场计量" id="metrics"></section>
         <section class="run-history">
           <label for="visit-history">回看排演</label>
@@ -62,6 +72,7 @@
         </div>
       </div>
       <div id="trace-filters"></div>
+      <p id="trace-focus" class="hint trace-focus"></p>
       <div id="trace-body" class="table-scroll"></div>
       <details class="timeline" id="timeline"><summary>展开浏览器时间轴</summary><div id="timeline-body"></div></details>
     </section>

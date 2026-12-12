@@ -144,14 +144,178 @@ button:hover:not(:disabled), button:focus-visible, select:focus-visible, a:focus
   justify-content: space-between;
   margin-bottom: .6rem;
 }
-#frame-desk {
-  background: #212820;
-  min-height: 27rem;
+.bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.bench-grid {
+  align-items: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
 }
 #empty-preview {
-  color: #d9e6d5;
+  color: var(--ink-muted);
+  flex: 1 1 100%;
   margin: 0;
-  padding: 1rem;
+  padding: 1.2rem;
+}
+.run-pane {
+  background: #f3f5ec;
+  border: 1px solid #b9c2b2;
+  border-radius: 3px;
+  display: flex;
+  flex: 1 1 19rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.run-pane.is-focused {
+  border-color: #58734e;
+  box-shadow: 0 0 0 2px rgba(88, 115, 78, .28);
+}
+.run-pane[data-side="left"] {
+  border-top: 3px solid #9c713c;
+  order: 1;
+}
+.run-pane[data-side="right"] {
+  border-top: 3px solid #2f5d46;
+  order: 2;
+}
+.run-pane[data-side="extra"] {
+  border-top: 3px solid #7a8576;
+  flex-basis: 100%;
+  order: 3;
+}
+.pane-head {
+  align-items: center;
+  background: #22352a;
+  color: #e6ecdf;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .6rem;
+  justify-content: space-between;
+  padding: .5rem .65rem;
+}
+.pane-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .5rem;
+  min-width: 0;
+}
+.pane-side-tag {
+  background: #9c713c;
+  border-radius: 2px;
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .12rem .42rem;
+  white-space: nowrap;
+}
+.run-pane[data-side="right"] .pane-side-tag {
+  background: #2f5d46;
+}
+.run-pane[data-side="extra"] .pane-side-tag {
+  background: #5c685a;
+}
+.pane-title {
+  color: #f2f4ea;
+  font-size: 1.02rem;
+}
+.pane-revision {
+  border: 1px solid #6f7f6c;
+  border-radius: 2px;
+  color: #cdd8c4;
+  font-size: .76rem;
+  padding: .04rem .4rem;
+}
+.pane-run-code {
+  color: #9fb39a;
+  font-size: .68rem;
+}
+.pane-head-tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.pane-state {
+  color: #d7e2cf;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+.pane-state[data-state="settled"] {
+  color: #bfe3b4;
+}
+.pane-state[data-state="active"] {
+  color: #ecd9a4;
+}
+.pane-state[data-state="stopped"] {
+  color: #e0b9a6;
+}
+.pane-focus {
+  font-size: .78rem;
+  min-height: 1.8rem;
+  padding: .2rem .55rem;
+}
+.pane-frame {
+  background: #212820;
+  border-bottom: 1px solid #b9c2b2;
+}
+.run-pane .stage-frame {
+  height: 23rem;
+}
+.pane-foot {
+  align-items: center;
+  background: #e9ede2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: .5rem .65rem;
+}
+.pane-foot-info {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  min-width: 0;
+}
+.pane-board {
+  color: #2c3d2f;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.pane-meta {
+  color: var(--ink-muted);
+  font-size: .74rem;
+}
+.pane-foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.pane-save, .pane-stop {
+  font-size: .82rem;
+  min-height: 2rem;
+  padding: .3rem .6rem;
+}
+.proof-target {
+  border-bottom: 1px dashed var(--rule);
+  margin-bottom: .55rem;
+  padding-bottom: .6rem;
+}
+.proof-target select {
+  margin-top: .15rem;
+  width: 100%;
+}
+.proof-target .hint {
+  margin-top: .3rem;
+}
+.trace-focus {
+  margin: .15rem 0 .45rem;
 }
 .stage-frame {
   border: 0;
@@ -278,12 +442,21 @@ button:hover:not(:disabled), button:focus-visible, select:focus-visible, a:focus
 #handoff-result:not(:empty) {
   margin-top: 1rem;
 }
+@media (max-width: 900px) {
+  .bench-grid {
+    flex-direction: column;
+  }
+  .run-pane,
+  .run-pane[data-side="extra"] {
+    flex-basis: auto;
+  }
+  .run-pane .stage-frame {
+    height: 26rem;
+  }
+}
 @media (max-width: 800px) {
   .work {
     grid-template-columns: 1fr;
-  }
-  #frame-desk {
-    min-height: auto;
   }
 }
 @media (max-width: 520px) {
@@ -297,7 +470,8 @@ button:hover:not(:disabled), button:focus-visible, select:focus-visible, a:focus
   #handoff-form {
     grid-template-columns: 1fr;
   }
-  .stage-frame {
+  .stage-frame,
+  .run-pane .stage-frame {
     height: 34rem;
   }
 }
